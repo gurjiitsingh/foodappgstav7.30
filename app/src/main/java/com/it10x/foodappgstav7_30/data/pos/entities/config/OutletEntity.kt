@@ -57,6 +57,10 @@ data class OutletEntity(
     val upiName: String?,
     val upiTitle: String? = null,
 
+    // ---------- LOYALTY SETTINGS ----------
+    val loyaltyPointValuePaise: Long = 1L,
+    val loyaltyMinimumRedemptionPoints: Int = 100,
+
    // ---------- POS UI SETTINGS ----------
     val posType: String = "RESTAU",
     val renewDate: String? = null,

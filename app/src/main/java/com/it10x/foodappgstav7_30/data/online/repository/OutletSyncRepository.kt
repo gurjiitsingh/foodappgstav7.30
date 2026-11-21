@@ -86,6 +86,13 @@ class OutletSyncRepository(
             upiName = data["upiName"] as? String,
             upiTitle = data["upiTitle"] as? String,
 
+            // ---------- LOYALTY SETTINGS ----------
+            loyaltyPointValuePaise =
+                (data["loyaltyPointValuePaise"] as? Number)?.toLong() ?: 1L,
+
+            loyaltyMinimumRedemptionPoints =
+                (data["loyaltyMinimumRedemptionPoints"] as? Number)?.toInt() ?: 100,
+
             // ---------- COUNTRY ----------
             countryCode = data["countryCode"] as? String ?: "IN",
 

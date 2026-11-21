@@ -18,7 +18,7 @@ object BillCalculator {
         discountPercent: Double,
         deliveryFee: Double,
         deliveryTaxPercent: Double,
-        loyaltyDiscount: Double = 0.0
+        loyaltyDiscountPaise: Long = 0L
     ): BillCalculationResult {
 
         // =========================
@@ -120,8 +120,10 @@ val basePrice_modi = item.basePrice + modifierPrice
 // =========================
 // LOYALTY DISCOUNT
 // =========================
+//        val requestedLoyaltyDiscountPaise =
+//            MoneyUtils.toPaise(loyaltyDiscount)
         val requestedLoyaltyDiscountPaise =
-            MoneyUtils.toPaise(loyaltyDiscount)
+            loyaltyDiscountPaise.coerceAtLeast(0L)
 
         val remainingAfterNormalDiscount =
             (itemSubtotalPaise - safeDiscountPaise).coerceAtLeast(0L)

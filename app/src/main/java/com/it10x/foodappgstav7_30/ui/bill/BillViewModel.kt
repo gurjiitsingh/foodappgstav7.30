@@ -282,7 +282,50 @@ class BillViewModel(
 //    }
 
     fun setRedeemPoints(points: Int) {
-        _redeemPoints.value = points.coerceAtLeast(0)
+
+        viewModelScope.launch {
+
+            val outlet = outletDao.getOutlet() ?: return@launch
+
+            val selectedPoints = points.coerceAtLeast(0)
+
+            // No redemption
+            if (selectedPoints == 0) {
+                _redeemPoints.value = 0
+                _loyaltyDiscountPaise.value = 0L
+                return@launch
+            }
+
+            // Minimum redemption validation
+            if (selectedPoints < outlet.loyaltyMinimumRedemptionPoints) {
+                sendEvent(
+                    "Minimum redemption is ${outlet.loyaltyMinimumRedemptionPoints} points"
+                )
+                return@launch
+            }
+
+            // Available points validation
+            if (selectedPoints > _customerLoyaltyPoints.value) {
+                sendEvent("Insufficient loyalty points")
+                return@launch
+            }
+
+            // Each point has a configured value in paise
+            val discountPaise =
+                selectedPoints.toLong() * outlet.loyaltyPointValuePaise
+
+            _redeemPoints.value = selectedPoints
+            _loyaltyDiscountPaise.value = discountPaise
+
+            Log.d(
+                "LOYALTY_REDEMPTION",
+                """
+            Selected Points = $selectedPoints
+            Value Per Point = ${outlet.loyaltyPointValuePaise} paise
+            Discount = $discountPaise paise
+            """.trimIndent()
+            )
+        }
     }
     fun setFlatDiscount(value: Double) {
         _discountFlat.value = value.coerceAtLeast(0.0)
@@ -475,9 +518,12 @@ class BillViewModel(
                     discountFlat = flat,
                     discountPercent = percent,
                     deliveryFee = deliveryFeeFlow,
-                    deliveryTaxPercent = deliveryTaxPercentFlow  ?: 0.0,
-                    loyaltyDiscount = loyaltyDiscountPaise / 100.0
+                    deliveryTaxPercent = deliveryTaxPercentFlow ?: 0.0,
+                    loyaltyDiscountPaise = loyaltyDiscountPaise
                 )
+
+
+
 
                 val subtotal = MoneyUtils.fromPaise(calculation.itemSubtotalPaise)
 
@@ -636,7 +682,7 @@ class BillViewModel(
                     discountPercent = _discountPercent.value,
                     deliveryFee = _deliveryFee.value,
                     deliveryTaxPercent = _deliveryTaxPercent.value,
-                    loyaltyDiscount = _loyaltyDiscountPaise.value / 100.0
+                    loyaltyDiscountPaise = _loyaltyDiscountPaise.value
                 )
 
                 val itemSubtotalPaise = calculation.itemSubtotalPaise
@@ -1074,15 +1120,26 @@ class BillViewModel(
                                 throw IllegalStateException("Loyalty programme is not active")
                             }
 
+
+
                             val pointsToRedeem = _redeemPoints.value
 
-                            require(program.redeemPoints > 0) {
-                                "Invalid loyalty redemption configuration"
+                            require(
+                                pointsToRedeem >= outlet.loyaltyMinimumRedemptionPoints
+                            ) {
+                                "Minimum redemption is ${outlet.loyaltyMinimumRedemptionPoints} points"
+                            }
+
+                            require(outlet.loyaltyPointValuePaise > 0L) {
+                                "Invalid outlet loyalty redemption value"
                             }
 
                             val expectedDiscountPaise =
-                                pointsToRedeem.toLong() * program.redeemValueMinor /
-                                        program.redeemPoints.toLong()
+                                pointsToRedeem.toLong() * outlet.loyaltyPointValuePaise
+
+                            require(expectedDiscountPaise == calculation.loyaltyDiscountPaise) {
+                                "Loyalty discount and redemption points do not match"
+                            }
 
                             require(expectedDiscountPaise == calculation.loyaltyDiscountPaise) {
                                 "Loyalty discount and redemption points do not match"
@@ -1093,6 +1150,13 @@ class BillViewModel(
                                 programId = program.id,
                                 outletId = outlet.outletId
                             )
+
+                            val availablePoints =
+                                loyaltyRepository.getAvailablePoints(account.id)
+
+                            require(pointsToRedeem <= availablePoints) {
+                                "Insufficient loyalty points"
+                            }
 
                             loyaltyRepository.redeemPoints(
                                 accountId = account.id,
@@ -1395,7 +1459,7 @@ class BillViewModel(
                     discountPercent = _discountPercent.value,
                     deliveryFee = _deliveryFee.value,
                     deliveryTaxPercent = _deliveryTaxPercent.value,
-                    loyaltyDiscount = _loyaltyDiscountPaise.value / 100.0
+                    loyaltyDiscountPaise = _loyaltyDiscountPaise.value
                 )
 
 
