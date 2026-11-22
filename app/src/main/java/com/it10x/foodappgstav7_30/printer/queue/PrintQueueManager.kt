@@ -190,17 +190,7 @@ class PrintQueueManager private constructor(
 
         try {
 
-            Log.d(
-                "PRINT_DEBUG",
-                "[JOB_INSERTED] role=${job.role} id=${job.id} referenceId=${job.referenceId}"
-            )
-
             dao.insert(job)
-
-            Log.d(
-                "PRINT_DEBUG",
-                "JOB INSERTED role=${job.role} id=${job.id} referenceId=${job.referenceId}"
-            )
 
         } catch (e: Exception) {
 
@@ -244,10 +234,7 @@ class PrintQueueManager private constructor(
     {
 
         val role = PrinterRole.valueOf(job.role)
-        Log.d(
-            "PRINT_DEBUG",
-            "PROCESSING role=${job.role} type=${job.jobType} referenceId=${job.referenceId}"
-        )
+
         Log.d(
             "PRINT_PROCESS",
             """
