@@ -22,7 +22,7 @@ class UserSyncRepository(
             Log.d("USER_SYNC", "Starting user sync...")
 
             val snapshot = firestore
-                .collection("users")
+                .collection("posUsers")
             //    .whereEqualTo("allowPosLogin", true)
                 .get()
                 .await()
