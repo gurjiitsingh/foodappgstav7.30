@@ -19,6 +19,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import android.media.MediaPlayer
+import com.it10x.foodappgstav7_30.R
 
 // PRINT, RING AND SAVE ONLINE ORDERS
 // Called from OnlineOrderMonitoringService.
@@ -27,7 +29,7 @@ class FirestoreOnlineOrderListener(
     private val context: Context,
     private val autoPrintManager: AutoPrintManager
 ) {
-
+    private var mediaPlayer: MediaPlayer? = null
     private val repo = FirestoreOnlineOrdersRepository()
 
     // Background scope for saving incoming orders.
@@ -278,7 +280,7 @@ class FirestoreOnlineOrderListener(
         )
     }
 
-    private fun playRingtone() {
+    private fun playRingtone_old() {
         synchronized(ringingLock) {
 
             if (ringtone?.isPlaying == true) {
@@ -327,7 +329,75 @@ class FirestoreOnlineOrderListener(
         }
     }
 
-    fun stopRingtone() {
+    private fun playRingtone() {
+        synchronized(ringingLock) {
+            try {
+                Log.d("ONLINE_ORDER", "========== MP3 RINGTONE START ==========")
+
+                stopRingtone()
+
+                Log.d("ONLINE_ORDER", "Creating MediaPlayer...")
+                Log.d("ONLINE_ORDER", "Resource ID: ${R.raw.pos_order_alert}")
+
+                mediaPlayer = MediaPlayer.create(
+                    context.applicationContext,
+                    R.raw.pos_order_alert
+                )
+
+                if (mediaPlayer == null) {
+                    Log.e("ONLINE_ORDER", "ERROR: MediaPlayer creation returned NULL")
+                    return
+                }
+
+                Log.d("ONLINE_ORDER", "MediaPlayer created successfully")
+
+                mediaPlayer?.apply {
+
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+
+                    isLooping = true
+
+                    setOnErrorListener { _, what, extra ->
+                        Log.e(
+                            "ONLINE_ORDER",
+                            "MP3 PLAYBACK ERROR: what=$what, extra=$extra"
+                        )
+                        true
+                    }
+
+                    start()
+
+                    Log.d(
+                        "ONLINE_ORDER",
+                        "POS MP3 ringtone started successfully. IsPlaying=$isPlaying"
+                    )
+                }
+
+            } catch (e: Exception) {
+                Log.e("ONLINE_ORDER", "MP3 RINGTONE EXCEPTION", e)
+            }
+        }
+    }
+     fun stopRingtone() {
+        try {
+            mediaPlayer?.let { player ->
+                if (player.isPlaying) {
+                    player.stop()
+                }
+                player.release()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } finally {
+            mediaPlayer = null
+        }
+    }
+    fun stopRingtone_old() {
         synchronized(ringingLock) {
 
             Log.d(
