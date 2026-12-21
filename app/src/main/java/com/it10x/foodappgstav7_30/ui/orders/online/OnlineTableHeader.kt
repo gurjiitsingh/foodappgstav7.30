@@ -15,28 +15,22 @@ fun OnlineOrderTableHeader() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFFEFEFEF))
+            .background(Color(0xFF64748B))
             .padding(vertical = 8.dp, horizontal = 8.dp)
     ) {
-        HeaderCell("Order#", 0.12f)
-        HeaderCell("Source", 0.22f)
-        HeaderCell("Amount", 0.15f)
-        HeaderCell("Payment", 0.15f)
-        HeaderCell("Status", 0.16f)
-        HeaderCell("Time", 0.20f)
+        HeaderCell("Order#", 0.10f)
+        HeaderCell("Source", 0.18f)
+        HeaderCell("Amount", 0.13f)
+        HeaderCell("Payment", 0.13f)
+        HeaderCell("Status", 0.10f)
+        HeaderCell("Method", 0.14f)
+        HeaderCell("Time", 0.18f)
+
     }
 }
 
 
-//@Composable
-//private fun HeaderCell(text: String, weight: Float) {
-//    Text(
-//        text = text,
-//        modifier = Modifier.weight(weight),
-//        fontWeight = FontWeight.Bold,
-//        style = MaterialTheme.typography.labelSmall
-//    )
-//}
+
 
 @Composable
 private fun RowScope.HeaderCell(text: String, weight: Float) {

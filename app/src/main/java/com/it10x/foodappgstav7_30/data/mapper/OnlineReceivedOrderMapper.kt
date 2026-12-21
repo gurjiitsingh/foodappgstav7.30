@@ -36,6 +36,9 @@ fun OnlineReceivedOrderEntity.toOrderMasterData(): OrderMasterData {
         paymentType = paymentType.ifBlank {
             paymentMethod ?: paymentMode.orEmpty()
         },
+        paymentMode = paymentMode,
+        paymentMethod = paymentMethod,
+        paymentProvider = paymentProvider,
         paymentStatus = paymentStatus,
         orderStatus = orderStatus ?: status,
 

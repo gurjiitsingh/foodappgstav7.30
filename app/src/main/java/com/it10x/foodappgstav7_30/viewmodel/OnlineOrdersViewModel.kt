@@ -70,9 +70,43 @@ class OnlineOrdersViewModel(
             try {
                 dao.observeAllOrders().collect { roomOrders ->
 
-                    _localOnlineOrders.value = roomOrders.map { entity ->
+                    roomOrders.forEach { entity ->
+
+                        Log.e(
+                            "MAPPER_DEBUG",
+                            """
+            BEFORE MAPPING - ROOM ENTITY
+            id=${entity.id}
+            srno=${entity.srno}
+            paymentMode=${entity.paymentMode}
+            paymentMethod=${entity.paymentMethod}
+            paymentProvider=${entity.paymentProvider}
+            paymentStatus=${entity.paymentStatus}
+            """.trimIndent()
+                        )
+                    }
+
+                    val mappedOrders = roomOrders.map { entity ->
                         entity.toOrderMasterData()
                     }
+
+                    mappedOrders.forEach { order ->
+
+                        Log.e(
+                            "MAPPER_DEBUG",
+                            """
+            AFTER MAPPING - ORDER MODEL
+            id=${order.id}
+            srno=${order.srno}
+            paymentMode=${order.paymentMode}
+            paymentMethod=${order.paymentMethod}
+            paymentProvider=${order.paymentProvider}
+            paymentStatus=${order.paymentStatus}
+            """.trimIndent()
+                        )
+                    }
+
+                    _localOnlineOrders.value = mappedOrders
 
                     Log.d(
                         "LOCAL_ONLINE_ORDERS",

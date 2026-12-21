@@ -69,12 +69,19 @@ class FirestoreOnlineOrderListener(
 
         repo.startListening { order ->
 
+            Log.e(
+                "PAYMENT_DEBUG",
+                "FIRESTORE RECEIVED: orderId=${order.id}, " +
+                        "paymentProvider=${order.paymentProvider}, " +
+                        "paymentType=${order.paymentType}, " +
+                        "paymentStatus=${order.paymentStatus}"
+            )
             Log.d(
                 "ONLINE_ORDER",
-                "📥 Firestore order received: " +
-                        "id=${order.id}, " +
-                        "source=${order.source}, " +
-                        "srno=${order.srno}"
+                "FIRESTORE RECEIVED: orderId=${order.id}, " +
+                        "paymentProvider=${order.paymentProvider}, " +
+                        "paymentType=${order.paymentType}, " +
+                        "paymentStatus=${order.paymentStatus}"
             )
 
 
@@ -223,6 +230,12 @@ class FirestoreOnlineOrderListener(
                 ?: createdAtMillis.takeIf { it > 0L }
                 ?: System.currentTimeMillis()
 
+        Log.e(
+            "PAYMENT_DEBUG",
+            "CONVERSION INPUT: id=$id, " +
+                    "paymentProvider=$paymentProvider"
+        )
+
         return OnlineReceivedOrderEntity(
             id = id,
             srno = srno,
@@ -255,12 +268,9 @@ class FirestoreOnlineOrderListener(
             deliveryFee = deliveryFee ?: 0.0,
             grandTotal = grandTotal ?: 0.0,
 
-            paymentMode = paymentType
-                .takeIf { it.isNotBlank() },
-
-            paymentMethod = paymentType
-                .takeIf { it.isNotBlank() },
-
+            paymentMode = paymentMode,
+            paymentMethod = paymentMethod,
+            paymentProvider = paymentProvider,
             paymentStatus = paymentStatus,
 
             orderStatus = orderStatus,

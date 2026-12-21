@@ -1,5 +1,6 @@
 package com.it10x.foodappgstav7_30.ui.orders.online
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -17,7 +18,8 @@ import java.text.SimpleDateFormat
 import java.util.*
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
 @Composable
 fun OnlineOrderTableRow(
     order: OrderMasterData,
@@ -28,6 +30,10 @@ fun OnlineOrderTableRow(
     orderStatus: String,
     onStatusChange: (String) -> Unit
 ) {
+
+    var showRejectDialog by remember(order.id) {
+        mutableStateOf(false)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -64,22 +70,45 @@ fun OnlineOrderTableRow(
             fontWeight = FontWeight.Medium
         )
 
+
         // Payment
-        Text(
-            text = "${order.paymentType}  ${order.paymentStatus}",
-            modifier = Modifier.weight(0.15f),
-            style = MaterialTheme.typography.bodySmall
-        )
+        Column(
+            modifier = Modifier.weight(0.20f)
+        ) {
+            Text(
+                text = "${order.paymentMode ?: "-"} / ${order.paymentMethod ?: "-"}",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium
+            )
+
+            Box(
+                modifier = Modifier
+                    .background(
+                        color = Color(0xFFE8F5E9),
+                        shape = RoundedCornerShape(4.dp)
+                    )
+                    .padding(horizontal = 5.dp, vertical = 3.dp)
+            ) {
+                Text(
+                    text = "${order.paymentProvider ?: "-"} • ${order.paymentStatus ?: "-"}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF2E7D32),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
 
         // Status
         Text(
             text = order.orderStatus ?: "NEW",
             modifier = Modifier.weight(0.16f),
             color = when (order.orderStatus) {
+                "RECEIVED" -> Color(0xFF1976D2)
                 "NEW" -> Color(0xFF1976D2)
-                "ACCEPTED" -> Color(0xFF388E3C)
-                "COMPLETED" -> Color(0xFF2E7D32)
-                "CANCELLED" -> Color(0xFFD32F2F)
+                "CONFIRMED" -> Color(0xFF388E3C)
+                "PROCESSING" -> Color(0xFFEF6C00)
+                "READY" -> Color(0xFF2E7D32)
+                "REJECTED", "CANCELLED" -> Color(0xFFD32F2F)
                 else -> Color.DarkGray
             },
             style = MaterialTheme.typography.bodySmall
@@ -113,42 +142,134 @@ fun OnlineOrderTableRow(
 
 
 
+// Order Actions
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.End
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Button(
-            onClick = { onStatusChange("ACCEPTED") },
-            enabled = orderStatus == "NEW"
+
+        // LEFT SIDE - REJECT
+        // LEFT SIDE - REJECT + DELAY
+        Row(
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Confirm Order")
+            Button(
+                onClick = {
+                    showRejectDialog = true
+                },
+                enabled = orderStatus in listOf(
+                    "RECEIVED",
+                    "NEW",
+                    "CONFIRMED"
+                ),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFD32F2F),
+                    contentColor = Color.White
+                )
+            ) {
+                Text("REJECT")
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Button(
+                onClick = {
+                    onStatusChange("DELAYED")
+                },
+                enabled = orderStatus in listOf(
+                    "RECEIVED",
+                    "CONFIRMED",
+                    "PROCESSING",
+                    "DELAYED"
+                ),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFFFA000),
+                    contentColor = Color.Black
+                )
+            ) {
+                Text("DELAY")
+            }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        // RIGHT SIDE - ORDER PROGRESSION
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
 
-//        Button(
-//            onClick = { onStatusChange("READY") },
-//            enabled = orderStatus == "ACCEPTED"
-//        ) {
-//            Text("Ready / Prepared")
-//        }
-        Button(
-            onClick = {
-                onStatusChange("READY")
+            Button(
+                onClick = {
+                    onStatusChange("CONFIRMED")
+                },
+                enabled = orderStatus == "RECEIVED" ||
+                        orderStatus == "NEW"
+            ) {
+                Text("Confirm Order")
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Button(
+                onClick = {
+                    onStatusChange("PROCESSING")
+                },
+                enabled = orderStatus == "CONFIRMED" ||
+                        orderStatus == "PROCESSING"
+            ) {
+                Text("PROCESSING")
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Button(
+                onClick = {
+                    onStatusChange("READY")
+                },
+                enabled = orderStatus == "PROCESSING" ||
+                        orderStatus == "READY"
+            ) {
+                Text("Order Ready")
+            }
+        }
+    }
+
+// Reject confirmation
+    if (showRejectDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showRejectDialog = false
             },
-            enabled = orderStatus == "ACCEPTED" ||
-                    orderStatus == "READY"
-        ) {
-            Text(
-                if (orderStatus == "READY") {
-                    "Order Ready"
-                } else {
-                    "Ready / Prepared"
+            title = {
+                Text("Reject Order?")
+            },
+            text = {
+                Text("Are you sure you want to reject order #${order.srno}?")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRejectDialog = false
+                        onStatusChange("REJECTED")
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = Color(0xFFD32F2F)
+                    )
+                ) {
+                    Text("Reject Order")
                 }
-            )
-        }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showRejectDialog = false
+                    }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
     Divider()
 }

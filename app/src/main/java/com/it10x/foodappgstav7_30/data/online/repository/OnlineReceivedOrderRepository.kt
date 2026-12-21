@@ -82,20 +82,23 @@ class OnlineReceivedOrderRepository(
                     "Order header missing after save: ${order.id}"
                 )
 
+            Log.e(
+                "ROOM_SAVE_DEBUG",
+                """
+    SAVED ORDER IN ROOM:
+    id=${savedOrder.id}
+    srno=${savedOrder.srno}
+    paymentProvider=${savedOrder.paymentProvider}
+    paymentMode=${savedOrder.paymentMode}
+    paymentMethod=${savedOrder.paymentMethod}
+    paymentStatus=${savedOrder.paymentStatus}
+    """.trimIndent()
+            )
+
             val savedProductCount =
                 dao.getProductCountForOrder(order.id)
 
-            // Verify product count for monitoring only.
-// Do not reject the order if the counts differ.
-//            if (savedProductCount != localProducts.size) {
-//                Log.w(
-//                    TAG,
-//                    "Product count mismatch for ${order.id}. " +
-//                            "Expected=${localProducts.size}, " +
-//                            "Found=$savedProductCount. " +
-//                            "Order saving will continue."
-//                )
-//            }
+
 
             Log.d(
                 TAG,

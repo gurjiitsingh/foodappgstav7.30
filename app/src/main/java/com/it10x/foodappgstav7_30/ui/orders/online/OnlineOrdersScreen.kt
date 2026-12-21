@@ -74,6 +74,33 @@ fun OnlineOrdersScreen(
     val localOrders by
     ordersViewModel.localOnlineOrders.collectAsState()
 
+    LaunchedEffect(localOrders) {
+
+        android.util.Log.e(
+            "ONLINE_FLOW_DEBUG",
+            """
+        ===== ROOM DATA RECEIVED BY SCREEN =====
+        Total orders = ${localOrders.size}
+        """.trimIndent()
+        )
+
+        localOrders.forEach { order ->
+
+            android.util.Log.e(
+                "ONLINE_FLOW_DEBUG",
+                """
+            ORDER RECEIVED:
+            id=${order.id}
+            srno=${order.srno}
+            paymentMode=${order.paymentMode}
+            paymentMethod=${order.paymentMethod}
+            paymentProvider=${order.paymentProvider}
+            paymentStatus=${order.paymentStatus}
+            """.trimIndent()
+            )
+        }
+    }
+
     // =====================================================
     // ORDER DETAIL
     // =====================================================
