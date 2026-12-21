@@ -66,7 +66,7 @@ fun OnlineOrderTableRow(
 
         // Payment
         Text(
-            text = "${order.paymentType} • ${order.paymentStatus}",
+            text = "${order.paymentType}  ${order.paymentStatus}",
             modifier = Modifier.weight(0.15f),
             style = MaterialTheme.typography.bodySmall
         )
@@ -82,6 +82,12 @@ fun OnlineOrderTableRow(
                 "CANCELLED" -> Color(0xFFD32F2F)
                 else -> Color.DarkGray
             },
+            style = MaterialTheme.typography.bodySmall
+        )
+
+        Text(
+            text = "${order.paymentProvider}",
+            modifier = Modifier.weight(0.15f),
             style = MaterialTheme.typography.bodySmall
         )
 

@@ -70,7 +70,7 @@ data class OrderMasterData(
     // =====================================================
     var paymentType: String = "", // CASH / CARD / ONLINE
     var paymentStatus: String? = null,
-
+var paymentProvider: String? = "",
 
     // =====================================================
     // ORDER FLOW
